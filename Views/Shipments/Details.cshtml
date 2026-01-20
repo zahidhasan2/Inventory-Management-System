@@ -1,0 +1,98 @@
+﻿@* Views/Shipments/Details.cshtml *@
+@model InventoryManagementSystem.Models.Shipment
+
+@{
+    ViewData["Title"] = "Shipment Details";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h4><i class="fas fa-info-circle"></i> Shipment Details</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Shipment Information</h5>
+                            <dl class="row">
+                                <dt class="col-sm-5">Shipment #</dt>
+                                <dd class="col-sm-7"><strong>#@Model.ShipmentId</strong></dd>
+
+                                <dt class="col-sm-5">Shipment Date</dt>
+                                <dd class="col-sm-7">@Model.ShipmentDate.ToString("MMMM dd, yyyy")</dd>
+
+                                <dt class="col-sm-5">Status</dt>
+                                <dd class="col-sm-7">
+                                    @if (Model.Status == "Delivered")
+                                    {
+                                        <span class="badge bg-success">@Model.Status</span>
+                                    }
+                                    else if (Model.Status == "In Transit")
+                                    {
+                                        <span class="badge bg-info">@Model.Status</span>
+                                    }
+                                    else if (Model.Status == "Cancelled")
+                                    {
+                                        <span class="badge bg-danger">@Model.Status</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning">@Model.Status</span>
+                                    }
+                                </dd>
+                            </dl>
+                        </div>
+
+                        <div class="col-md-6">
+                            <h5>Warehouse</h5>
+                            <dl class="row">
+                                <dt class="col-sm-5">Location</dt>
+                                <dd class="col-sm-7">@Model.Warehouse.Location</dd>
+
+                                <dt class="col-sm-5">Capacity</dt>
+                                <dd class="col-sm-7">@Model.Warehouse.Capacity units</dd>
+
+                                <dt class="col-sm-5">Email</dt>
+                                <dd class="col-sm-7">@Model.Warehouse.Email</dd>
+                            </dl>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <h5>Order Information</h5>
+                    <dl class="row">
+                        <dt class="col-sm-2">Order #</dt>
+                        <dd class="col-sm-10"><strong>#@Model.Order.OrderId</strong></dd>
+
+                        <dt class="col-sm-2">Customer</dt>
+                        <dd class="col-sm-10">@Model.Order.Customer.Name</dd>
+
+                        <dt class="col-sm-2">Order Date</dt>
+                        <dd class="col-sm-10">@Model.Order.OrderDate.ToString("MMMM dd, yyyy")</dd>
+
+                        <dt class="col-sm-2">Total Amount</dt>
+                        <dd class="col-sm-10"><strong class="text-success">@Model.Order.TotalAmount.ToString("C")</strong></dd>
+
+                        <dt class="col-sm-2">Customer Phone</dt>
+                        <dd class="col-sm-10">@Model.Order.Customer.PhoneNum</dd>
+
+                        <dt class="col-sm-2">Delivery Address</dt>
+                        <dd class="col-sm-10">@Model.Order.Customer.Address</dd>
+                    </dl>
+
+                    <div class="mt-4">
+                        <a asp-action="Edit" asp-route-id="@Model.ShipmentId" class="btn btn-warning">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to List
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

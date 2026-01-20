@@ -1,0 +1,101 @@
+﻿@* Views/Warehouses/Details.cshtml *@
+@model InventoryManagementSystem.Models.Warehouse
+
+@{
+    ViewData["Title"] = "Warehouse Details";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h4><i class="fas fa-info-circle"></i> Warehouse Details</h4>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-3">Location</dt>
+                        <dd class="col-sm-9">@Model.Location</dd>
+
+                        <dt class="col-sm-3">Capacity</dt>
+                        <dd class="col-sm-9">@Model.Capacity units</dd>
+
+                        <dt class="col-sm-3">Email</dt>
+                        <dd class="col-sm-9">@Model.Email</dd>
+                    </dl>
+
+                    <hr />
+
+                    <h5>Products Stored (@Model.ProductWarehouses.Count)</h5>
+                    @if (Model.ProductWarehouses.Any())
+                    {
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Product Name</th>
+                                    <th>Quantity Stored</th>
+                                    <th>Price</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var pw in Model.ProductWarehouses)
+                                {
+                                    <tr>
+                                        <td>@pw.Product.Name</td>
+                                        <td>@pw.QuantityStored</td>
+                                        <td>@pw.Product.Price.ToString("C")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <p class="text-muted">No products stored yet.</p>
+                    }
+
+                    <hr />
+
+                    <h5>Shipments (@Model.Shipments.Count)</h5>
+                    @if (Model.Shipments.Any())
+                    {
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Shipment #</th>
+                                    <th>Order #</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var shipment in Model.Shipments.OrderByDescending(s => s.ShipmentDate).Take(10))
+                                {
+                                    <tr>
+                                        <td><strong>#@shipment.ShipmentId</strong></td>
+                                        <td>#@shipment.OrderId</td>
+                                        <td>@shipment.ShipmentDate.ToString("MMM dd, yyyy")</td>
+                                        <td><span class="badge bg-secondary">@shipment.Status</span></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <p class="text-muted">No shipments processed yet.</p>
+                    }
+
+                    <div class="mt-4">
+                        <a asp-action="Edit" asp-route-id="@Model.WarehouseId" class="btn btn-warning">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to List
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,304 @@
+﻿@* Views/Products/Details.cshtml *@
+@model InventoryManagementSystem.Models.Product
+
+@{
+    ViewData["Title"] = "Product Details";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h4><i class="fas fa-info-circle"></i> Product Details</h4>
+                </div>
+                <div class="card-body">
+                    <!-- Product Information Section -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5 class="border-bottom pb-2 mb-3">
+                                <i class="fas fa-box"></i> Product Information
+                            </h5>
+                            <dl class="row">
+                                <dt class="col-sm-5">Product ID</dt>
+                                <dd class="col-sm-7"><span class="badge bg-primary">#@Model.ProductId</span></dd>
+
+                                <dt class="col-sm-5">Product Name</dt>
+                                <dd class="col-sm-7"><strong>@Model.Name</strong></dd>
+
+                                <dt class="col-sm-5">Category</dt>
+                                <dd class="col-sm-7">
+                                    @if (!string.IsNullOrEmpty(Model.Category))
+                                    {
+                                        <span class="badge bg-info">@Model.Category</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">No category</span>
+                                    }
+                                </dd>
+
+                                <dt class="col-sm-5">Description</dt>
+                                <dd class="col-sm-7">
+                                    @if (!string.IsNullOrEmpty(Model.Description))
+                                    {
+                                        @Model.Description
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">No description</span>
+                                    }
+                                </dd>
+                            </dl>
+                        </div>
+
+                        <div class="col-md-6">
+                            <h5 class="border-bottom pb-2 mb-3">
+                                <i class="fas fa-dollar-sign"></i> Pricing & Stock
+                            </h5>
+                            <dl class="row">
+                                <dt class="col-sm-5">Price</dt>
+                                <dd class="col-sm-7">
+                                    <h4 class="text-success mb-0">@Model.Price.ToString("C")</h4>
+                                </dd>
+
+                                <dt class="col-sm-5">Quantity in Stock</dt>
+                                <dd class="col-sm-7">
+                                    @if (Model.Quantity < 10)
+                                    {
+                                        <span class="badge bg-danger fs-6">
+                                            <i class="fas fa-exclamation-triangle"></i> @Model.Quantity units (Low Stock!)
+                                        </span>
+                                    }
+                                    else if (Model.Quantity < 50)
+                                    {
+                                        <span class="badge bg-warning text-dark fs-6">
+                                            <i class="fas fa-exclamation-circle"></i> @Model.Quantity units
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success fs-6">
+                                            <i class="fas fa-check-circle"></i> @Model.Quantity units
+                                        </span>
+                                    }
+                                </dd>
+
+                                <dt class="col-sm-5">Total Value</dt>
+                                <dd class="col-sm-7">
+                                    <strong>@((Model.Price * Model.Quantity).ToString("C"))</strong>
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <!-- Supplier Information Section -->
+                    <div class="row">
+                        <div class="col-md-12">
+                            <h5 class="border-bottom pb-2 mb-3">
+                                <i class="fas fa-truck"></i> Supplier Information
+                            </h5>
+                            @if (Model.Supplier != null)
+                            {
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        <dl class="row mb-0">
+                                            <dt class="col-sm-3">Supplier Name</dt>
+                                            <dd class="col-sm-9"><strong>@Model.Supplier.SName</strong></dd>
+
+                                            <dt class="col-sm-3">Email</dt>
+                                            <dd class="col-sm-9">
+                                                <i class="fas fa-envelope"></i>
+                                                <a href="mailto:@Model.Supplier.Email">@Model.Supplier.Email</a>
+                                            </dd>
+
+                                            <dt class="col-sm-3">Contact Person</dt>
+                                            <dd class="col-sm-9">
+                                                <i class="fas fa-user"></i> @Model.Supplier.ContactPerson
+                                            </dd>
+                                        </dl>
+                                        <div class="mt-2">
+                                            <a asp-controller="Suppliers" asp-action="Details"
+                                               asp-route-id="@Model.SupplierId"
+                                               class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-eye"></i> View Supplier Details
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-exclamation-triangle"></i> No supplier assigned to this product.
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <!-- Warehouse Storage Section -->
+                    <div class="row">
+                        <div class="col-md-12">
+                            <h5 class="border-bottom pb-2 mb-3">
+                                <i class="fas fa-warehouse"></i> Warehouse Storage
+                                <span class="badge bg-secondary">@Model.ProductWarehouses.Count locations</span>
+                            </h5>
+                            @if (Model.ProductWarehouses.Any())
+                            {
+                                <div class="table-responsive">
+                                    <table class="table table-hover table-sm">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th><i class="fas fa-map-marker-alt"></i> Warehouse Location</th>
+                                                <th><i class="fas fa-boxes"></i> Quantity Stored</th>
+                                                <th><i class="fas fa-percentage"></i> % of Total</th>
+                                                <th><i class="fas fa-dollar-sign"></i> Value</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var pw in Model.ProductWarehouses)
+                                            {
+                                                var percentage = Model.Quantity > 0 ? (pw.QuantityStored * 100.0 / Model.Quantity) : 0;
+                                                <tr>
+                                                    <td><strong>@pw.Warehouse.Location</strong></td>
+                                                    <td>
+                                                        <span class="badge bg-primary">@pw.QuantityStored units</span>
+                                                    </td>
+                                                    <td>
+                                                        <div class="progress" style="height: 20px;">
+                                                            <div class="progress-bar" role="progressbar"
+                                                                 style="width: @percentage%"
+                                                                 aria-valuenow="@percentage"
+                                                                 aria-valuemin="0"
+                                                                 aria-valuemax="100">
+                                                                @percentage.ToString("F1")%
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td><strong>@((Model.Price * pw.QuantityStored).ToString("C"))</strong></td>
+                                                    <td>
+                                                        <a asp-controller="Warehouses" asp-action="Details"
+                                                           asp-route-id="@pw.WarehouseId"
+                                                           class="btn btn-sm btn-outline-info">
+                                                            <i class="fas fa-eye"></i>
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                        <tfoot class="table-light">
+                                            <tr>
+                                                <td><strong>Total</strong></td>
+                                                <td>
+                                                    <span class="badge bg-success">
+                                                        @Model.ProductWarehouses.Sum(pw => pw.QuantityStored) units
+                                                    </span>
+                                                </td>
+                                                <td><strong>100%</strong></td>
+                                                <td>
+                                                    <strong>
+                                                        @((Model.Price * Model.ProductWarehouses.Sum(pw => pw.QuantityStored)).ToString("C"))
+                                                    </strong>
+                                                </td>
+                                                <td></td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle"></i> This product is not stored in any warehouse yet.
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <!-- Quick Stats Section -->
+                    <div class="row text-center mb-4">
+                        <div class="col-md-3">
+                            <div class="card bg-primary text-white">
+                                <div class="card-body">
+                                    <h6 class="card-title">Unit Price</h6>
+                                    <h4>@Model.Price.ToString("C")</h4>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-success text-white">
+                                <div class="card-body">
+                                    <h6 class="card-title">Total Stock</h6>
+                                    <h4>@Model.Quantity</h4>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-info text-white">
+                                <div class="card-body">
+                                    <h6 class="card-title">Warehouses</h6>
+                                    <h4>@Model.ProductWarehouses.Count</h4>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-warning text-dark">
+                                <div class="card-body">
+                                    <h6 class="card-title">Total Value</h6>
+                                    <h4>@((Model.Price * Model.Quantity).ToString("C"))</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-flex gap-2 justify-content-between mt-4">
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to List
+                        </a>
+                        <div>
+                            <a asp-action="Edit" asp-route-id="@Model.ProductId" class="btn btn-warning">
+                                <i class="fas fa-edit"></i> Edit Product
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@Model.ProductId" class="btn btn-danger">
+                                <i class="fas fa-trash"></i> Delete Product
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+    }
+
+    dt {
+        font-weight: 600;
+        color: #495057;
+    }
+
+    dd {
+        color: #212529;
+    }
+
+    .progress {
+        background-color: #e9ecef;
+    }
+
+    .progress-bar {
+        background-color: #0d6efd;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+</style>
